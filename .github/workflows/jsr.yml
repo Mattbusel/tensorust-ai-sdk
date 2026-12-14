@@ -1,0 +1,18 @@
+name: jsr
+# Publishes to JSR (jsr.io/@tensorust/ai-sdk) with GitHub OIDC (no token) when a tag v* is pushed, or by hand.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npx -y jsr publish --allow-slow-types

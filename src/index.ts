@@ -1,3 +1,12 @@
+/**
+ * AI SDK tools from Tensorust: US restricted-party screening, LLM API prices and costs, and the Tensorust paid APIs
+ * (`tensorustApiTools`).
+ *
+ * Install: `npx jsr add @tensorust/ai-sdk` (JSR, https://jsr.io/@tensorust/ai-sdk) or
+ * `npm install github:Mattbusel/tensorust-ai-sdk`.
+ *
+ * @module
+ */
 import { estimateCost, modelPrices } from './llm-cost.js';
 import { restrictedPartyScreen, type RestrictedPartyScreenOptions } from './restricted-parties.js';
 

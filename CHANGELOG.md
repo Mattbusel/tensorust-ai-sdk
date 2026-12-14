@@ -2,6 +2,9 @@
 
 ## 0.2.0 - 2026-12-14
 
+- Install from JSR (`npx jsr add @tensorust/ai-sdk`, https://jsr.io/@tensorust/ai-sdk) or GitHub
+  (`npm install github:Mattbusel/tensorust-ai-sdk`).
+
 - `tensorustApiTools()`: AI SDK tools for the Tensorust paid APIs: `screenRestrictedParty`,
   `screenRestrictedPartiesBatch`, `restrictedPartyExposure` (https://feed.tensorust.com), `llmPrice`,
   `llmPriceChanges` (https://prices.tensorust.com), `uasAirspaceCheck` (https://uas.tensorust.com),

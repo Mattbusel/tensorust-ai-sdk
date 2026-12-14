@@ -2,9 +2,23 @@
   "name": "@tensorust/ai-sdk",
   "version": "0.2.0",
   "description": "AI SDK tools: screen company names against five US restricted-party lists (DoD 1260H, Section 889, FCC Covered List, UFLPA, BIOSECURE) and look up or estimate LLM API costs from official, dated provider prices.",
-  "keywords": ["ai-sdk", "vercel-ai", "tools", "sanctions", "restricted-party-screening", "export-control", "uflpa", "llm", "pricing", "cost"],
+  "keywords": [
+    "ai-sdk",
+    "vercel-ai",
+    "tools",
+    "sanctions",
+    "restricted-party-screening",
+    "export-control",
+    "uflpa",
+    "llm",
+    "pricing",
+    "cost"
+  ],
   "homepage": "https://tensorust.com/ai-sdk/",
-  "repository": { "type": "git", "url": "git+https://github.com/Mattbusel/tensorust-ai-sdk.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mattbusel/tensorust-ai-sdk.git"
+  },
   "bugs": "https://github.com/Mattbusel/tensorust-ai-sdk/issues",
   "license": "MIT",
   "author": "Tensorust LLC",
@@ -12,15 +26,25 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
     "./package.json": "./package.json"
   },
-  "files": ["dist", "LICENSE", "README.md"],
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
   "sideEffects": false,
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/copy-vendor.mjs",
-    "test": "npm run build && node --test test/*.test.mjs"
+    "test": "npm run build && node --test test/*.test.mjs",
+    "prepare": "npm run build"
   },
   "peerDependencies": {
     "ai": "^5.0.0 || ^6.0.0 || ^7.0.0",
