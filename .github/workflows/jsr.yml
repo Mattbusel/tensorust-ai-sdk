@@ -15,4 +15,5 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - run: npm ci --ignore-scripts
       - run: npx -y jsr publish --allow-slow-types
