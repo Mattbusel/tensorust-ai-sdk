@@ -2,6 +2,7 @@ import { estimateCost, modelPrices } from './llm-cost.js';
 import { restrictedPartyScreen, type RestrictedPartyScreenOptions } from './restricted-parties.js';
 
 export * from './restricted-parties.js';
+export { tensorustApiTools, GET_KEY, type Product, type TensorustApiOptions } from './api.js';
 export { estimateCost, modelPrices, PRICES_GENERATED } from './llm-cost.js';
 
 export interface TensorustToolsOptions {
