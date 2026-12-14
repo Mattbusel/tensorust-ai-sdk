@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 - 2026-12-14
+
+- `tensorustApiTools` adds `routeModel` and `checkGrounding` (Spend Router, router.tensorust.com), product
+  `router`, key `TENSORUST_ROUTER_API_KEY` (routing and grounding run as a demo without it).
+
 ## 0.2.0 - 2026-12-14
 
 - Install from JSR (`npx jsr add @tensorust/ai-sdk`, https://jsr.io/@tensorust/ai-sdk) or GitHub

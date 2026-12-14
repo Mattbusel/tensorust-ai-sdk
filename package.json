@@ -1,6 +1,6 @@
 {
   "name": "@tensorust/ai-sdk",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "AI SDK tools: screen company names against five US restricted-party lists (DoD 1260H, Section 889, FCC Covered List, UFLPA, BIOSECURE) and look up or estimate LLM API costs from official, dated provider prices.",
   "keywords": [
     "ai-sdk",

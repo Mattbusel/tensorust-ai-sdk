@@ -3,10 +3,10 @@ import { z } from 'zod';
 
 // Tools for the Tensorust paid APIs (keyed). OpenAPI specs: https://feed.tensorust.com/openapi.json,
 // https://prices.tensorust.com/openapi.json, https://uas.tensorust.com/openapi.json,
-// https://sbom.tensorust.com/openapi.json. A missing or refused key comes back as data with a link to get one,
+// https://sbom.tensorust.com/openapi.json, https://router.tensorust.com/openapi.json. A missing or refused key comes back as data with a link to get one,
 // so the model can tell the user instead of failing the run.
 
-export type Product = 'feed' | 'prices' | 'uas' | 'sbom' | 'budget' | 'scout';
+export type Product = 'feed' | 'prices' | 'uas' | 'sbom' | 'budget' | 'scout' | 'router';
 
 const BASE: Record<Product, string> = {
   feed: 'https://feed.tensorust.com',
@@ -15,6 +15,7 @@ const BASE: Record<Product, string> = {
   sbom: 'https://sbom.tensorust.com',
   budget: 'https://budget.tensorust.com',
   scout: 'https://scout.tensorust.com',
+  router: 'https://router.tensorust.com',
 };
 
 export const GET_KEY: Record<Product, string> = {
@@ -24,6 +25,7 @@ export const GET_KEY: Record<Product, string> = {
   sbom: 'https://sbom.tensorust.com/api/checkout?product=sbom&plan=pro&channel=agents',
   budget: 'https://budget.tensorust.com/api/checkout?product=budget&plan=pro&channel=agents',
   scout: 'https://scout.tensorust.com/api/checkout?product=scout&plan=pro&channel=agents',
+  router: 'https://router.tensorust.com/api/checkout?plan=pro&channel=agents',
 };
 
 const ENV: Record<Product, string[]> = {
@@ -33,6 +35,8 @@ const ENV: Record<Product, string[]> = {
   sbom: ['TENSORUST_SBOM_API_KEY', 'TENSORUST_PRO_API_KEY', 'TENSORUST_API_KEY'],
   budget: ['TENSORUST_BUDGET_API_KEY', 'TENSORUST_PRO_API_KEY', 'TENSORUST_API_KEY'],
   scout: ['TENSORUST_SCOUT_API_KEY', 'TENSORUST_PRO_API_KEY', 'TENSORUST_API_KEY'],
+  // The router accepts only its own keys (trk_...); without one, routing and grounding run as a rate-limited demo.
+  router: ['TENSORUST_ROUTER_API_KEY'],
 };
 
 export interface TensorustApiOptions {
@@ -55,7 +59,7 @@ async function call(o: TensorustApiOptions, p: Product, method: string, path: st
   const url = new URL((o.baseUrls?.[p] ?? BASE[p]) + path);
   for (const [k, v] of Object.entries(query ?? {})) if (v !== undefined && v !== '') url.searchParams.set(k, String(v));
   const key = keyFor(p, o);
-  const headers: Record<string, string> = { accept: 'application/json', 'user-agent': 'tensorust-ai-sdk/0.2.0' };
+  const headers: Record<string, string> = { accept: 'application/json', 'user-agent': 'tensorust-ai-sdk/0.3.0' };
   if (key) headers.authorization = `Bearer ${key}`;
   if (body !== undefined) headers['content-type'] = 'application/json';
   const r = await (o.fetch ?? globalThis.fetch)(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -68,8 +72,9 @@ async function call(o: TensorustApiOptions, p: Product, method: string, path: st
   }
   if (!r.ok) {
     const err = (data as { error?: unknown })?.error;
+    const msg = (err as { message?: unknown } | undefined)?.message;
     return {
-      error: typeof err === 'string' ? err : `HTTP ${r.status}`,
+      error: typeof err === 'string' ? err : typeof msg === 'string' ? msg : `HTTP ${r.status}`,
       status: r.status,
       ...([401, 402, 403].includes(r.status) ? { getKey: GET_KEY[p] } : {}),
     };
@@ -165,6 +170,32 @@ export function tensorustApiTools(options: TensorustApiOptions & { products?: Pr
         description: 'Before running a shell command, ask what happened when agents on this team ran it before: known failures, fixes and shared procedures.',
         inputSchema: z.object({ command: z.string().min(1), repo: z.string().optional() }),
         execute: ({ command, repo }) => call(o, 'scout', 'GET', '/api/scout/before', { command, repo }),
+      }),
+    ],
+    routeModel: [
+      'router',
+      tool({
+        description:
+          'Pick the cheapest LLM predicted to answer this prompt as well as the baseline model. Returns the chosen model id, its ids on OpenRouter, Vercel AI Gateway, LiteLLM, Bedrock and Cloudflare, the estimated saving and each candidate with predicted quality and cost.',
+        inputSchema: z.object({
+          prompt: z.string().min(1),
+          models: z.array(z.string().min(1)).optional().describe('Candidate model ids, e.g. openai/gpt-4o-mini'),
+          baseline: z.string().optional().describe('The model you would otherwise call; default openai/gpt-4o'),
+        }),
+        execute: ({ prompt, models, baseline }) => call(o, 'router', 'POST', '/v1/route', undefined, { prompt, models, baseline }),
+      }),
+    ],
+    checkGrounding: [
+      'router',
+      tool({
+        description:
+          'Check whether an answer states numbers or names that its source text does not contain. Returns a hallucination probability, a flag and the unsupported numbers and names.',
+        inputSchema: z.object({
+          source: z.string().min(1).describe('Documents, RAG context or tool output the answer should rest on'),
+          answer: z.string().min(1),
+          question: z.string().optional(),
+        }),
+        execute: ({ source, answer, question }) => call(o, 'router', 'POST', '/v1/grounding', undefined, { source, answer, question }),
       }),
     ],
   } as const;
